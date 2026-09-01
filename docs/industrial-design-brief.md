@@ -29,6 +29,10 @@ An open-back **supra-aural (on-ear)** headphone around a 40 mm driver. 3D-printe
 parametric, open source (MIT), meant to be downloaded, forked and modified. It is the
 **flagship first build** — the first rung of a learning path, not the last.
 
+> **Flagship since 2026-08-06**, replacing [Daily Driver](https://github.com/makerphones/daily-driver)
+> in that role. Daily Driver's own brief carried the same claim until 2026-09-01; it now says which
+> way the replacement went. **Daily Driver is paused and resequenced, not abandoned.**
+
 Sonic character is bright, open, detailed, with modest bass — the honest nature of a small
 driver in an open baffle on an on-ear. The form should feel like that: light, airy, unfussy.
 

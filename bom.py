@@ -19,8 +19,10 @@ a real supplier page. Flags:
   REF      — a confirmed reference for a specific bought part (the Beyer bow).
   SPEC     — the SPEC is pinned, but the exact SKU is builder's choice / the
              small-qty source varies (commodity washers, cable) — verify live.
-  MAKER    — maker-supplied; the maker already has these (Kingstate driver, Beyer
-             pads). No SKU pinned by design.
+  MAKER    — maker-supplied; the maker already has these (Kingstate driver). No
+             SKU pinned by design. Pads are NOT in this class: First Chair
+             designs and ships none, and the pad row is a SPEC — a Grado-pattern
+             interface, any brand.
   ESTIMATE — a working price/selection pending confirmation.
 
 Source URLs live next to each part so a builder can click through. The ESTIMATE
@@ -49,12 +51,14 @@ def bom_rows():
     pivot_screws = P.pivot_boss_count * EARS             # M3 shoulder screws (the tilt joint)
     pivot_nylon_washers = 2 * P.pivot_boss_count * EARS  # 2/joint: head-side + boss-side
     pivot_wave_washers = P.pivot_boss_count * EARS       # 1/joint: tilt-hold preload
-    knobs = EARS                                         # 8-32 knurled knob, slider height lock (1/side)
     m3_inserts = (P.baffle_screw_count + P.driver_clamp_count + P.pivot_boss_count) * EARS
-    ts_inserts = EARS                                    # one 8-32 heat-set per slider, for the knob
-    shoes = EARS                                         # one pressure shoe per slider (printed/Delrin)
-    rods = EARS                                          # shoulder screw = the adjustment post (1/side)
-    m5_inserts = EARS                                    # M5 heat-set in the fork → shoulder screw (1/side)
+    # DELETED 2026-09-01: knobs, ts_inserts, shoes, rods, m5_inserts. Every one belonged to the
+    # thumbscrew height-lock, which parts/ deleted on 2026-08-07 (slider.py, slider_shoe.py,
+    # headband_clamp.py and 41 slider_*/thumbscrew_* params). This module was the last place it
+    # survived, and `slider_thumbscrew_insert_hole` no longer resolving is WHY BOM.md was empty:
+    # write_bom() truncates the file, then bom_rows() raised, so build.py left a 0-byte BOM behind
+    # and never said so. Propagating the mechanism deletion is what the 2026-08-07 fastener
+    # decision already called for -- "propagate that and the BOM collapses to M3 on its own."
 
     return [
         # --- Acoustic + soft goods (maker-supplied / builder's choice) -----------
@@ -80,19 +84,13 @@ def bom_rows():
              "https://north-america.beyerdynamic.com/p/metal-head-bow"),
          "~$11", "REF"),
 
-        # --- Headband height: adjustment post + lock -----------------------------
-        (f"Adjustment post — shoulder screw, ISO 7379 Ø{P.yoke_post_diameter:.0f} f9 × M5 × 50 mm, SS",
-         f"{rods}", "Ø6 ground shoulder (slide+swivel bearing), M5 thread, head = top stop",
-         _pn("619806050", "Mädler North America",
-             "https://maedlernorthamerica.com/partshop/shoulder-screw-similar-to-iso-7379-o6f9-m5-50mm-stainless-steel-1-4301-pn-619806050/"),
-         "$6.65 ea", "VERIFIED"),
-        ("Slider height-lock knob — 8-32 knurled-head thumb screw, ½″ head × 3⁄8″ stud, brass",
-         f"{knobs}", "8-32 × ~3⁄8″ stud; presses the captive shoe onto the post",
-         _pn("SCK35", "Grand Brass",
-             "https://grandbrass.com/3-8in-long-x-8-32-threaded-1-2in-diameter-knurled-head-thumb-screw/"),
-         "$0.54 ea", "VERIFIED"),
-        ("Slider pressure shoe — printed PETG or Delrin blank (screw → shoe → rod, no marring)",
-         f"{shoes}", "own print / Delrin offcut", "own printer or Delrin scrap", "~$0", "SPEC"),
+        # --- Headband height: NO PARTS, because there is no mechanism yet --------
+        # The adjustment post (ISO 7379 Ø6 f9 × M5 × 50), the 8-32 knurled height-lock knob and
+        # the pressure shoe used to be three rows here. All three were the Daily Driver
+        # thumbscrew height-lock, deleted from parts/ on 2026-08-07. The yoke keeps its post --
+        # the post is part of the yoke -- but the thing that RECEIVES it is undesigned, and
+        # whether height adjustment exists at all is one of the questions the form brief
+        # deliberately leaves free. There is nothing to buy for it until that is answered.
 
         # --- Yoke ↔ cup pivot (friction-tilt washer stack) -----------------------
         (f"Pivot shoulder screw — ISO 7379 Ø{P.shoulder_screw_shoulder_diameter:.0f} × M3 × {P.shoulder_screw_shoulder_length:.0f} mm, A2 SS",
@@ -129,16 +127,9 @@ def bom_rows():
          _pn("RX-M3x5.7 (GE-M3x57-001)", "Ruthex / 3DJake",
              "https://www.3djake.com/ruthex/threaded-insert-m3-100-pieces"),
          "~$8.5 / 100", "VERIFIED"),
-        (f"M5 brass heat-set insert (install bore ⌀{P.m5_insert_hole_diameter:.1f}) — fork → post shoulder screw",
-         f"{m5_inserts}", "M5×0.8, OD ~7.1, L 9.5 mm",
-         _pn("RX-M5x9.5 (GE-M5x95-001)", "Ruthex / 3DJake",
-             "https://www.3djake.com/ruthex/threaded-inserts-m5-50-pieces"),
-         "~$9.5 / 50", "VERIFIED"),
-        (f"8-32 brass heat-set insert (SHORT, install bore ⌀{P.slider_thumbscrew_insert_hole:.1f}) — slider knob",
-         f"{ts_inserts}", "8-32 UNC, ~4.7 mm long (fits the 5 mm boss)",
-         _pn("RX-8-32x4.7", "Ruthex",
-             "https://www.ruthex.de/en/products/ruthex-8-32-short-gewindeeinsatz-unc-50-stuck-ge-8-32x47-001"),
-         "~$9 / 50", "VERIFIED"),
+        # M5 and 8-32 inserts deleted 2026-09-01 with the mechanism they served. M3 is now the
+        # only thread standard in this build, which is the whole point of the 2026-08-07 target:
+        # one insert size, one bore, one driver bit.
 
         # --- Cable + consumables -------------------------------------------------
         ("Cable + 3.5 mm TRS plug (builder's choice)", "1",
@@ -160,7 +151,7 @@ def bom_rows():
          "over its vent holes — the paper sets back→front resistance. GRADE (weight / mesh count) "
          "measurement-gated to the driver",
          "acoustic paper (speaker-cone paper) / metal mesh", "~$1", "ESTIMATE"),
-        ("Printed parts (2× cup, baffle, yoke, slider, driver clamp, shoe per side)", "1 set",
+        ("Printed parts (per side: cup front + rear cup, baffle, yoke, driver clamp, grille dot)", "1 set",
          "PETG recommended", "own printer or print service", "$3–25", "ESTIMATE"),
     ]
 
@@ -171,25 +162,28 @@ SOURCING_NOTES = [
     "`973361` is the *PRO* bow (higher clamp; DT 770/880/990 PRO, DT 1770/1990, Custom One). "
     "DIY route: a ~33 mm × ~0.8 mm 1095 blue-tempered spring-steel strip (OnlineMetals PID 26230, "
     "0.032″) or a laser-cut + formed arc (SendCutSend).",
-    "**Adjustment post** — Mädler `619806050` is 304 SS \"similar to ISO 7379\" (read-verified, $6.65, no MOQ). "
-    "For a *strict* ISO 7379 A2 part the exact-size match is Accu `436268-SSH-M5-6-50-A2` (price not "
-    "machine-readable — confirm live). Alloy 12.9 (cheaper in bulk): ASMC `0000-114004` (25-pc min).",
     "**Pivot shoulder screw** — Accu `49844-SKH-M3-8-A2` (knurled head) or plain-head `10379-SSH-M3-8-A2`; "
     "Accu's site blocks price scraping, so for a read-verified US price use Mädler `619804008` ($5.41 ea). "
     "Note: Ø4-M3 is below the official ISO 7379 size sheet, so all suppliers brand it \"similar to.\"",
-    "**Slider knob** — a true ⌀5⁄8″ all-metal 8-32 knurled head appears to be non-stock; ½″ (SCK35) is the "
-    "largest readily sourced all-metal head. If a bigger grip is wanted, the only 8-32 option ≥5⁄8″ is a "
-    "*plastic*-handle control knob (Innovative Components GN82) — verify before ordering.",
-    "**8-32 heat-set** — the design bore is reconciled to ⌀5.6 mm (the real Ruthex 8-32 install hole). The "
-    "SHORT `RX-8-32x4.7` matches the 5 mm slider boss; the standard `RX-8-32x8.1` (GE-8-32x81-001) needs a "
-    "deeper boss. US second source: CNC Kitchen 8-32 (cnckitchenus.store).",
+    "**One thread standard: M3.** Inserts, cap screws, washers — nothing else, decided 2026-08-07. "
+    "The build used to carry five (M3, M5, 8-32, and Ø4 and Ø6 shoulder screws) across three insert sizes "
+    "and three install bores, and almost every one of the extras belonged to a single un-propagated "
+    "decision: the thumbscrew height-lock. Deleting that mechanism collapsed the fastener BOM on its own. "
+    "The only survivor above M3 is the pivot shoulder screw, which is a bearing surface rather than a "
+    "thread standard.",
     "**M3 heat-set** — Ruthex actual OD is 4.6 mm; params keep the McMaster 4.70 as the *conservative* "
     "wall-check reference (larger OD → stricter gate). CNC Kitchen `M3×5.7` is an equivalent US second source.",
     "**Nylon + wave washers** — small-quantity SKUs vary; Accu (no MOQ) and BelMetric (US, Amazon 200-pc "
     "ASIN B08FXFQZT8 for the wave washer) are the practical hobbyist buys. Aspen Fasteners has read-verified "
     "prices but only in bulk boxes.",
-    "**Driver + pads are maker-supplied** — the Kingstate 40 mm driver specs get measured at bench-test; the "
-    "Beyerdynamic pads are the default (Dekoni/Brainwavz are interchangeable premium/tuning swaps).",
+    "**The driver is maker-supplied** — the Kingstate 40 mm driver specs get measured at bench-test.",
+    "**The pads are not ours, deliberately.** First Chair builds a rim to the GRADO pattern and the builder "
+    "buys whatever pad they like — genuine Grado, or Geekria / Dekoni / YAXI and others. This is an "
+    "INTEROPERABILITY dimension, not a design one: the Ø54 baffle plate overhangs the Ø48 body, so the foam "
+    "stretches over the lip and grips the body behind it, and the same pads fit cups across a Ø54-56.7 family. "
+    "Swapping FLATS for BOWLS is the builder's main tonal lever, and on this build it is a purchase rather "
+    "than a reprint. (This note used to name Beyerdynamic DT 770/880/990 as the default: a CIRCUMAURAL pad "
+    "on an ON-EAR headphone, inherited from Daily Driver at the fork and corrected 2026-09-01.)",
 ]
 
 

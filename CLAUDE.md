@@ -1,9 +1,14 @@
 # CLAUDE.md — working notes for Claude Code
 
-This repo is the parametric CAD for the **First Chair**, an open-source
-40 mm open-back headphone. It's a project of MakerPhones / Warren Labs. The
-designs are meant to be downloaded, forked, and modified, so the repo is the
-source of truth — not chat.
+This repo is the parametric CAD for the **First Chair**, an open-source 40 mm
+**open-back SUPRA-AURAL (on-ear)** headphone. It's a project of makerphones /
+Warren Labs. The designs are meant to be downloaded, forked, and modified, so the
+repo is the source of truth — not chat.
+
+**On-ear is the design, not a detail.** The cup sits ON the ear, so the governing
+cup dimension is not an ear cavity — it is the diameter a commodity Grado-pattern
+pad stretches over, and front-cavity volume plus leak geometry dominate the bass.
+Anything that reads like an over-ear assumption is inherited from Daily Driver.
 
 ## What this is
 
@@ -21,11 +26,22 @@ text files diff and version-control naturally, and anyone can fork and modify.
   interface independently iterable).
   - `cup.py` — rebuilt at 54 mm (2026-08-06); see DESIGN-LOG
   - `baffle.py` — real geometry, but **still on Daily Driver's Ø91.44 numbers**
-    (`baffle_outer_diameter` 77.0 against a LOCKED Ø54 plate). Next part to rebuild.
-  - `yoke.py`, `slider.py` — real geometry, NOT stubs (a v0.4 lofted-arm fork and a
-    v0.9 Beyerdynamic-style lozenge clamp respectively). The "stub" description was
-    inherited from an outdated Daily Driver doc and would have had someone re-solving
-    finished work.
+    (`baffle_outer_diameter` **77.0** against a LOCKED **Ø54.0** plate — a baffle
+    23 mm wider in diameter than the cup it mounts to). **Still true 2026-09-01, and
+    the gate passes anyway**, which is the point of the hazard note below. Next part
+    to rebuild.
+  - `yoke.py` — real geometry, NOT a stub (a v0.4 lofted-arm fork). The "stub"
+    description was inherited from an outdated Daily Driver doc and would have had
+    someone re-solving finished work.
+  - `slider.py` — **GONE, deleted 2026-08-07** with `slider_shoe.py`,
+    `headband_clamp.py` and 41 `slider_*`/`thumbscrew_*` params. There is no height
+    mechanism and whether one exists is an open question (BRIEF.md §5). *This bullet
+    described it as finished work for three weeks after it was deleted — the same
+    class of error, one level up.*
+    **Known residue, deliberately untouched:** `assembly.py`'s worn-pose solve still
+    references a slider and `build.py` still prints `+ slider`. A first cleanup
+    cascaded into the kinematics, where "fixing" it silently picks one of the open
+    questions. Left alone on purpose.
   - `features.py` — **reusable mechanical primitives** (screw boss, post,
     fillet, thread, snap): established convention, **authored once and reused —
     never regenerated per part**, never re-derived by hand each time. Currently
@@ -77,9 +93,15 @@ python build.py
 
 ## Current state
 
-Forked from Daily Driver 2026-08-06. All 17 parts build. The cup has been rebuilt
-against the LOCKED 54/48/42 profile; the gate is at **1 HARD failure**, on the
-inactive closed-back variant (see DESIGN-LOG for the three ways out).
+Forked from Daily Driver 2026-08-06. **Build 13/13, gate PASS — 0 HARD, 0 SOFT**
+(verified 2026-09-01). The cup is rebuilt against the LOCKED 54/48/42 profile and
+the form is settled (`taper_mid`, split at 12.0, flush joint). **The single HARD
+failure this section used to report was on the closed-back variant, which was
+deleted 2026-08-07** — the variant went, and the failure with it.
+
+**Nothing has been print-verified.** Currently paused on driver measurements.
+`BRIEF.md` (written 2026-09-01, converted from `project/on-ear-brief.md`) carries
+the decisions and the open-question list.
 
 **The standing hazard in this repo is inherited absolutes.** Daily Driver was a
 Ø91.44 cup; only eight parameter values changed at the fork. Any hardcoded radius
@@ -90,4 +112,6 @@ written at the old scale can read GREEN on geometry that is nowhere near the par
 ## Distribution
 
 `output/` is gitignored — STL/STEP ship to builders via tagged GitHub Releases,
-not committed to the tree. License is still an open decision (see README).
+not committed to the tree. **License is decided: MIT**, whole repo, code and docs,
+commercial use and resale permitted — `LICENSE` and the README have said so since
+the fork. (This line read "still an open decision" until 2026-09-01.)

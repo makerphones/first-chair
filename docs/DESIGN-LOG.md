@@ -9,6 +9,97 @@ that product's history, not this one's.
 
 ---
 
+## 2026-09-01 — The docs described a different product, and BOM.md was empty for a reason
+
+No geometry changed today. A documentation pass, prompted from outside the repo, plus one real
+bug found underneath it.
+
+### `BOM.md` was empty because `bom.py` was broken, silently
+
+The file had been 0 bytes since the fork and it looked like an omission. It wasn't.
+
+`write_bom()` does `with open(path, "w") as f: f.write(_markdown(bom_rows()))`. **The open
+truncates first, then `bom_rows()` raised** — `AttributeError: 'Params' object has no attribute
+'slider_thumbscrew_insert_hole'`. So every `build.py` run since 2026-08-07 wiped BOM.md, hit the
+exception, and carried on. `build.py` isolates part failures by design and this rode that
+isolation.
+
+The missing parameter is one of the 41 deleted with the thumbscrew height-lock on 2026-08-07.
+**`bom.py` was the last place the dead mechanism survived** — five rows and three sourcing notes:
+the ISO 7379 Ø6×M5 adjustment post, the 8-32 knurled knob, the pressure shoe, and the M5 and 8-32
+heat-set inserts. All deleted. That is the propagation the fastener decision already called for
+that day — *"propagate that and the BOM collapses to M3 on its own"* — and it does: **M3 is now
+the only thread standard in the build**, with the pivot shoulder screw surviving as a bearing
+surface rather than a second standard.
+
+BOM.md now regenerates at 7.2 kB. `build.py` 13/13, `gate.py` PASS 0 HARD / 0 SOFT.
+
+**Worth generalising: a generated file that is empty is not the same as a generated file that is
+missing.** The first one is a crash that has already been swallowed. Nothing checks that BOM.md is
+non-empty after a build, and the same shape would hide behind `docs/PARTS.md` and
+`docs/ACOUSTICS.md` equally well.
+
+### The pad row was already right; the notes around it were not
+
+`bom.py`'s pad **row** had been corrected to Grado-pattern commodity. Its module docstring still
+listed "Beyer pads" as maker-supplied, and a sourcing note still called Beyerdynamic DT 770/880/990
+**the default** — a circumaural pad on an on-ear headphone, the exact contradiction flagged on
+2026-08-06 when the site and the BOM were found to disagree. **The site was right; the BOM is now
+right too.** The pad is a SPEC, not a MAKER item: we design the rim, the builder buys the pad.
+
+### `README.md` described Daily Driver
+
+It was a near-verbatim copy of the fork parent's, and it had been for a month. It called First
+Chair a *"40 mm open-back headphone"* with no mention of on-ear, listed **Dekoni Universal 100 mm
+Beyer-type pads** in its BOM table, and said the **headband parts (yoke, slider) are stubs** —
+which was already wrong in Daily Driver and is now wrong in a different way here, since `slider.py`
+does not exist at all.
+
+Rewritten against the source. It now leads with supra-aural, states the Ø54/Ø48 lip reading, and
+carries a status block that says what the honest position is: **13/13 parts build, the gate passes,
+and nothing has been print-verified.** It names the two open things rather than burying them —
+`baffle_outer_diameter` still at **77.0** against a **LOCKED Ø54.0** plate, and no height mechanism.
+
+**The baffle number deserves its own line.** The gate reads GREEN with a baffle 23 mm wider in
+diameter than the cup it mounts to. That is precisely the inherited-absolutes hazard CLAUDE.md
+warns about — *a gate check written at the old scale can pass on geometry nowhere near the part* —
+and it is now stated in the README rather than only in the working notes.
+
+### `BRIEF.md` finally exists
+
+The process is `INTAKE → BRIEF.md → params.py + parts/`. This build did the fork and the CAD and
+never converted the brief, so **`params.py:35` carried a live cross-reference to "BRIEF.md §4d #3"
+pointing at a file that did not exist.** Written now from `project/on-ear-brief.md` (638 lines,
+which stays as the reasoning) plus everything locked since the fork. §4d keeps its original
+numbering so that reference resolves.
+
+One divergence is recorded explicitly rather than smoothed over: the pre-fork brief's §2 argued a
+**printed** pad would make bass tuning a reprint and called it the design's most demonstrable
+feature. §4d #3 reversed that — the pad is commodity, so bass tuning is a $10 purchase. Better for
+the builder, and it takes the lever out of our parametric model. §2 is superseded on that point.
+
+### Stale working notes, both repos
+
+`CLAUDE.md` here still described `slider.py` as *"real geometry, NOT stubs"* — a correction that
+was right when written and became a fiction three weeks later when the file was deleted. **The same
+class of error, one level up.** Also fixed: the gate is not at 1 HARD failure (that failure was on
+the closed-back variant, which went on 2026-08-07), and the licence is not an open decision.
+
+In `daily-driver`: its README claimed active flagship development with stub headband parts; both
+were wrong, and the stub claim was flagged in the on-ear brief §8 *before* this fork and never
+fixed. Its README and CLAUDE.md now say it is paused and resequenced, with the reason. Both
+`industrial-design-brief.md` files claimed the flagship title; they now agree which way it went.
+
+**Nothing was deleted in Daily Driver.** It is a legitimate second product.
+
+### Known and deliberately left alone
+
+`assembly.py`'s worn-pose kinematics still solve for a slider, and `build.py` still prints
+`+ slider` and a `[warn] assembly: thumbscrew skipped`. **Untouched on purpose** — the 2026-08-07
+entry records that a first cleanup cascaded into that solve, where "fixing" it silently chooses one
+of the open questions. The cascade is a symptom of the fork, not of the cleanup, and the warning is
+honest about what it is.
+
 ## 2026-08-07 — First form decision that actually landed: `taper_mid`
 
 After six Claude Design passes produced nothing worth building, form exploration moved
